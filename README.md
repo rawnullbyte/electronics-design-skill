@@ -11,10 +11,10 @@ runnable Python snippet with a sanity range.
 
 | Path | What it holds |
 |---|---|
-| `SKILL.md` | Entry point: design classification, review paths, decision tree, symptom index |
-| `references/` | 17 topic references, 7 domain blocks — 260 numbered rules |
+| `SKILL.md` | Entry point: design classification, review paths, decision tree, symptom index, parts/sourcing |
+| `references/` | 18 topic references, 7 domain blocks — 276 numbered rules |
 | `formulas/` | 10 formula files — 78 formulas with limits and worked examples |
-| `calculators/` | 13 runnable Python snippets with sanity ranges |
+| `calculators/` | 14 runnable Python snippets with sanity ranges, including LCSC lookup |
 | `checklists/` | 10 ordered review passes with blocking criteria |
 | `examples/` | 5 end-to-end worked calculations |
 
@@ -25,7 +25,8 @@ runnable Python snippet with a sanity range.
 `PR` placement/routing · `GE` general electronics · `USB` · `ETH` Ethernet · `RF` ·
 `MOT` motor drivers · `LI` Li-ion chargers · `SEN` sensors/analog · `ARC` design classes and
 budgets · `STK` stackup/materials · `SER` high-speed serial · `DDR` memory interfaces ·
-`PWR` power architecture · `THM` thermal · `REL` reliability · `ISO` isolation/safety
+`PWR` power architecture · `THM` thermal · `REL` reliability · `ISO` isolation/safety ·
+`DAT` datasheet discipline · `SRC` sourcing and LCSC/JLCPCB lookup
 
 ## Design classes
 
@@ -44,8 +45,8 @@ Start with `references/design-classes-and-budgets.md`.
 ## Usage
 
 Load `SKILL.md` when the task involves impedance, crosstalk, decoupling, stackup, high-speed serial
-links, DDR, power architecture, thermal margin, isolation, EMC, DFM, or any design review where the
-answer must be a number rather than "it depends".
+links, DDR, power architecture, thermal margin, isolation, EMC, DFM, part selection, or any design
+review where the answer must be a number rather than "it depends".
 
 ```
 1. Classify the design (ARC-101) and list its required artifacts.
@@ -53,6 +54,30 @@ answer must be a number rather than "it depends".
 3. Load only the files the decision tree names.
 4. Cite rules by ID: "Fails RULE DFM-103 (annular ring 0.05 mm, fab minimum 0.15 mm)."
 ```
+
+## Parts and datasheets
+
+Two rules that apply before any physics:
+
+- **No part enters the BOM without a datasheet for its exact MPN** — package, temperature grade and
+  speed-grade suffixes included, at a recorded revision, read from Min/Max columns.
+- **Look up LCSC/JLCPCB parts through the API, never from memory.**
+
+```bash
+# search by MPN or LCSC number
+curl 'https://jlcsearch.tscircuit.com/api/search?q=NE555&limit=5'
+
+# parameterised selection (SI numeric values: ohms, farads)
+curl 'https://jlcsearch.tscircuit.com/resistors/list.json?resistance=10000&package=0402'
+curl 'https://jlcsearch.tscircuit.com/capacitors/list.json?capacitance=100e-9&package=0402'
+
+# symbol / footprint data
+curl 'https://jlcsearch.tscircuit.com/api/footprinter_strings/C7593'
+```
+
+Run `calculators/lcsc-part-lookup.md` to resolve a part, rank Basic > Preferred > Extended, and pull
+the datasheet PDF from the LCSC product page. `jlcsearch` is an unofficial community index of
+JLCPCB stock with a nightly refresh — revalidate stock before ordering.
 
 ## Scope and honesty
 

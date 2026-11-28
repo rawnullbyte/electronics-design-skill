@@ -46,8 +46,16 @@ The last gate before money is spent. Everything here is cheap to fix now and exp
 - [ ] **BLOCKING** Fiducials: three, non-collinear, correct size and clearance. (RULE DFM-107)
 - [ ] **BLOCKING** Every part's courtyard does not overlap another.
 - [ ] **BLOCKING** Every part is in stock at the chosen distributor, with the exact MPN.
+- [ ] **BLOCKING** Stock was re-checked at order time, not taken from the schematic-time lookup.
+      (RULE SRC-103)
+- [ ] **BLOCKING** Every LCSC number in the BOM resolves to the MPN in the BOM, verified via the API.
+      (RULE SRC-101, SRC-104)
+- [ ] **BLOCKING** The datasheet on file for each part is the one for that MPN and revision.
+      (RULE DAT-101, DAT-105)
 - [ ] **BLOCKING** Rotation in the CPL matches the fab's zero orientation for every package.
 - [ ] **BLOCKING** No part is on the bottom side that the assembly service cannot place.
+- [ ] **ADVISORY** Extended-part count minimised; each one is justified. (RULE SRC-102)
+- [ ] **ADVISORY** Single-source parts have a recorded alternate. (RULE SRC-106)
 - [ ] **ADVISORY** Panelisation reviewed: rails, break lines, tooling holes. (RULE DFM-108)
 
 ## Pass 5 — Electrical re-check
@@ -85,8 +93,12 @@ or an independent pass. "The DRC is green" is not an exit criterion.
 | Via-in-pad unfilled | DFM-112 | Solder wicking, open joint |
 | Wrong CPL rotation | — | Every part rotated, whole run scrapped |
 | Copper to edge | DFM-104 | Short to chassis, creepage failure |
+| Part out of stock at order time | SRC-103 | Weeks of delay, redesign |
+| LCSC number no longer matches the MPN | SRC-104 | Wrong part loaded |
+| Datasheet for the wrong variant | DAT-101 | Design invalid, respin |
 
 ## Related
 
-`references/dfm-and-fab-rules.md` · `[pcb-layout-skill]` `audit_release.py`, `gerber_check.py` ·
+`references/part-selection-and-datasheets.md` · `references/dfm-and-fab-rules.md` ·
+`calculators/lcsc-part-lookup.md` · `[pcb-layout-skill]` `audit_release.py`, `gerber_check.py` ·
 `[pcb-skill]` `references/03-jlc-manufacturing.md`

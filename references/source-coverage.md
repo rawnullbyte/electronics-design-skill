@@ -202,6 +202,16 @@ These are genuine gaps, not omissions. Each is marked so it is not silently extr
 | GAP-14 | No IEC 62368-1 / 60664-1 table transcription | Standards are paywalled; `ISO-103` gives typical values only | Obtain the standards; transcribe the tables for the product's conditions |
 | GAP-15 | No thermal simulation or CFD | Out of scope for a rules skill; only first-order `Rθ` math is given | Couple to a thermal tool for enclosure-level work |
 | GAP-16 | No HDI/microvia reliability data | Not covered by the supplied sources | Add an HDI reliability reference if the product needs it |
+| GAP-17 | jlcsearch is unofficial and has no SLA | Community-run index of JLCPCB stock, refreshed nightly | Treat as best-effort; revalidate stock at order time (SRC-103) and keep a distributor alternate |
+| GAP-18 | No automated BOM ↔ datasheet cross-check | The skill defines the rule (DAT-101, SRC-104) but has no tooling | Run `calculators/lcsc-part-lookup.md` per line, or script it against the API |
+
+### Coverage note for the v1.2 additions
+
+`references/part-selection-and-datasheets.md` and `calculators/lcsc-part-lookup.md` are written from
+datasheet-reading practice and from the **live** jlcsearch API. The API behavior documented there
+(endpoints, parameters, field names, the `offset` limitation, the SI-unit filters, the datasheet URL
+pattern) was verified by calling the service. It is an unofficial community project with no SLA, so
+treat the endpoint details as current-as-verified rather than contractual.
 
 ### Coverage note for the v1.1 additions
 
@@ -236,6 +246,7 @@ electronics-design-skill/
 │   ├── power-architecture.md                      12 rules (PWR-101..112)
 │   ├── thermal-and-reliability.md                 15 rules (THM-101..108, REL-101..107)
 │   ├── isolation-and-safety.md                    12 rules (ISO-101..112)
+│   ├── part-selection-and-datasheets.md           16 rules (DAT-101..110, SRC-101..106)
 │   ├── source-coverage.md                         this file
 │   └── domain-blocks/
 │       ├── usb.md                                 10 rules (USB-101..110)
@@ -269,7 +280,8 @@ electronics-design-skill/
 │   ├── thermal-via-array.md
 │   ├── inrush-and-softstart.md
 │   ├── length-match.md
-│   └── insertion-loss-budget.md
+│   ├── insertion-loss-budget.md
+│   └── lcsc-part-lookup.md
 ├── checklists/
 │   ├── schematic-review.md
 │   ├── placement-review.md
@@ -289,11 +301,11 @@ electronics-design-skill/
     └── class-c-walkthrough.md
 ```
 
-**Counts:** 1 SKILL.md · 17 topic references (16 topics + this coverage file) · 7 domain blocks ·
-10 formula files (78 formulas) · 13 calculators · 10 checklists · 5 examples = **63 files**.
+**Counts:** 1 SKILL.md · 18 topic references (17 topics + this coverage file) · 7 domain blocks ·
+10 formula files (78 formulas) · 14 calculators · 10 checklists · 5 examples = **66 files**.
 
-**Rule count:** 260 numbered rules across 24 prefixes (SI, PI, PAR, TL, DEC, GND, EMC, DFM, PR, GE,
-USB, ETH, RF, MOT, LI, SEN, ARC, STK, SER, DDR, PWR, THM, REL, ISO).
+**Rule count:** 276 numbered rules across 26 prefixes (SI, PI, PAR, TL, DEC, GND, EMC, DFM, PR, GE,
+USB, ETH, RF, MOT, LI, SEN, ARC, STK, SER, DDR, PWR, THM, REL, ISO, DAT, SRC).
 
 **Note on structure:** `references/source-coverage.md` is an addition to the requested tree. It is the
 deliverable for the "coverage matrix" and "unresolved gaps" requirements; without it those

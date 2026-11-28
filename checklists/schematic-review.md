@@ -10,7 +10,15 @@ Time box: 20–40 minutes for a small board, 2–4 hours for a dense one. Do not
 ## Pass 0 — Preconditions
 
 - [ ] **BLOCKING** Every IC has a datasheet revision recorded. A pinout from memory is not a pinout.
-      (RULE: none — process)
+      (RULE DAT-101)
+- [ ] **BLOCKING** Each datasheet names the **exact** MPN and suffix (package, temperature grade,
+      speed grade) that is on the BOM. (RULE DAT-101, DAT-105)
+- [ ] **BLOCKING** The datasheet revision or date is stored with the design, not left in a browser
+      tab. (RULE DAT-109)
+- [ ] **BLOCKING** Every number used in a design decision comes from a Min/Max column, not Typical.
+      (RULE DAT-102)
+- [ ] **BLOCKING** Every pin sits inside the recommended operating range, not at absolute maximum.
+      (RULE DAT-103)
 - [ ] **BLOCKING** The power tree is drawn as a diagram: every rail, its source, its loads, its
       current. (RULE PI-104)
 - [ ] **BLOCKING** Connectors are listed with pin 1, mating part, and cable orientation.
@@ -78,8 +86,23 @@ Time box: 20–40 minutes for a small board, 2–4 hours for a dense one. Do not
 
 - [ ] **BLOCKING** No value is a placeholder (`R?`, `C?`, `TBD`).
 - [ ] **BLOCKING** Every part has a real MPN and a package that exists.
+- [ ] **BLOCKING** Every IC's external components match the datasheet's reference circuit: bypass,
+      bootstrap, feedback, compensation, pull-ups, and any pin marked "do not float". (RULE DAT-106)
+- [ ] **BLOCKING** Any deviation from the datasheet's layout or application guidance is recorded with
+      a reason. (RULE DAT-107)
+- [ ] **BLOCKING** No specification is inferred where the datasheet is silent (bias derating, ESR at
+      frequency, thermal with your copper). (RULE DAT-108)
 - [ ] **BLOCKING** Every polarized part has its polarity marked in the symbol.
+- [ ] **BLOCKING** Every LCSC part was looked up, not typed from memory, and the returned MPN matches
+      the BOM. (RULE SRC-101, SRC-104)
+- [ ] **BLOCKING** Every BOM line has stock above the build quantity, checked within the last day.
+      (RULE SRC-103)
+- [ ] **BLOCKING** The LCSC datasheet was opened and its first page names this MPN. (RULE SRC-105)
 - [ ] **ADVISORY** Every resistor and capacitor has a tolerance and a voltage/temperature rating.
+- [ ] **ADVISORY** Basic parts used wherever the value is generic; extended parts justified.
+      (RULE SRC-102)
+- [ ] **ADVISORY** Every single-source part has a recorded alternate. (RULE SRC-106)
+- [ ] **ADVISORY** Undocumented parts are in the risk register with a closure method. (RULE DAT-110)
 - [ ] **ADVISORY** No part is used outside its datasheet's recommended operating conditions.
 
 ---
@@ -106,4 +129,5 @@ OWNER:   <who>
 
 ## Related
 
-`references/general-electronics.md` · `references/domain-blocks/*` · `checklists/placement-review.md`
+`references/part-selection-and-datasheets.md` · `references/general-electronics.md` ·
+`references/domain-blocks/*` · `checklists/placement-review.md`

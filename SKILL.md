@@ -6,18 +6,20 @@ description: >-
   integrity, PDN and decoupling, transmission lines, parasitics, grounding and return paths, EMC/EMI,
   DFM and fabrication limits, placement and routing review, stackup and materials, high-speed serial
   links (PCIe, USB 3.x/4, SATA, HDMI, DisplayPort, multi-gigabit Ethernet), DDR3/4/5 and LPDDR,
-  power architecture and sequencing, thermal and reliability, isolation and safety, and block-level
-  design of USB, Ethernet, RF, motor drivers, Li-ion chargers and analog sensors. Provides numbered
-  rules with Check/Fix/Why, formulas with assumptions and worked examples, calculators, budgets,
-  review checklists, and a Class C worked walkthrough. Triggers on: impedance, crosstalk, reflection,
-  ringing, decoupling, target impedance, ground loop, return path, creepage, annular ring, trace
-  width, via current, via stub, backdrill, stackup, Dk, Df, insertion loss, jitter, eye diagram,
-  DDR, PCIe, SerDes, sequencing, inrush, thermal via, derating, isolation, EMC, DFM, schematic
-  review, layout review, pre-fab review, bring-up.
+  power architecture and sequencing, thermal and reliability, isolation and safety, part selection
+  with datasheet verification, and LCSC/JLCPCB part lookup and stock checks via the jlcsearch API,
+  and block-level design of USB, Ethernet, RF, motor drivers, Li-ion chargers and analog sensors.
+  Provides numbered rules with Check/Fix/Why, formulas with assumptions and worked examples,
+  calculators, budgets, review checklists, and a Class C worked walkthrough. Triggers on: impedance,
+  crosstalk, reflection, ringing, decoupling, target impedance, ground loop, return path, creepage,
+  annular ring, trace width, via current, via stub, backdrill, stackup, Dk, Df, insertion loss,
+  jitter, eye diagram, DDR, PCIe, SerDes, sequencing, inrush, thermal via, derating, isolation,
+  datasheet, MPN, LCSC, JLCPCB, jlcsearch, part selection, BOM, stock, EMC, DFM, schematic review,
+  layout review, pre-fab review, bring-up.
 license: MIT
 metadata:
-  version: "1.1.0"
-  scope: electronics, PCB, SI/PI, EMC, DFM, high-speed, power, thermal, safety
+  version: "1.2.0"
+  scope: electronics, PCB, SI/PI, EMC, DFM, high-speed, power, thermal, safety, sourcing
 ---
 
 # Electronics design skill
@@ -41,6 +43,7 @@ Load it when the task involves any of:
 - Checking thermal margin, derating, and reliability.
 - Checking an isolation barrier and its clearance/creepage.
 - Reviewing a schematic, a placement, a route, a bring-up plan, or a fab package.
+- Selecting parts: reading a datasheet properly, and looking up LCSC/JLCPCB parts and stock.
 - Any block: USB, USB-C, Ethernet, RF, motor drive, battery charging, analog sensing, DDR.
 - Anything where the answer must be a number rather than "it depends".
 
@@ -78,6 +81,9 @@ Ask these in order. The first true answer selects the entry point; load only wha
        -> references/ by symptom (table below).
 4. Is the question "how do I design block X?"
        -> references/domain-blocks/<block>.md first, then the referenced rules.
+5. Is the question "which part, and is it in stock?" (MPN, datasheet, LCSC number)
+       -> references/part-selection-and-datasheets.md + calculators/lcsc-part-lookup.md .
+          Never select a part without its datasheet (DAT-101).
 ```
 
 ## Decision tree — which reference files to load
@@ -98,6 +104,7 @@ Ask these in order. The first true answer selects the entry point; load only wha
 | more than one rail, sequencing, hot-plug, or ORing | `references/power-architecture.md`, `formulas/power-and-inrush.md` |
 | any part > 0.5 W, an enclosure, or a reliability requirement | `references/thermal-and-reliability.md`, `formulas/thermal.md` |
 | mains, a battery barrier, or a galvanic isolation requirement | `references/isolation-and-safety.md` |
+| part selection, datasheets, MPN verification, or LCSC/JLCPCB stock | `references/part-selection-and-datasheets.md`, `calculators/lcsc-part-lookup.md` |
 | USB / USB-C | `references/domain-blocks/usb.md` |
 | Ethernet / magnetics / PHY | `references/domain-blocks/ethernet.md` |
 | RF, antenna, matching network | `references/domain-blocks/rf.md` |
@@ -127,6 +134,8 @@ If two rows apply, load both. Rules are tagged `Applies to:` so you can filter a
 | Fails hipot or safety spacing | `ISO-1xx` |
 | Board bows, or impedance is off nominal | `STK-1xx` |
 | Connector is the bottleneck in the channel | `SI-113`, `SER-107` |
+| Part is out of stock, or the MPN no longer matches | `SRC-1xx` |
+| A part behaves differently from its datasheet | `DAT-1xx` |
 
 ## How to cite rules
 
@@ -155,6 +164,38 @@ Always cite by ID in the form `RULE SI-115` or `FORMULA IMP-003`, never by page.
 | **STRONG** | reliable engineering rule, small chance of a legitimate exception | Yes, with a stated reason |
 | **HEURISTIC** | rule of thumb, context dependent | No — raise as a question |
 | **CHECK** | needs a calculation or simulation to decide | No — until the number exists |
+
+## Parts, datasheets, and sourcing
+
+Two hard rules that apply to every design, before any physics:
+
+- **No part enters the BOM without a datasheet for its exact MPN** — including package, temperature
+  grade, and speed-grade suffixes, at a recorded revision. Read Min/Max columns, never Typical.
+  (`references/part-selection-and-datasheets.md`, `DAT-101..110`)
+- **Look up LCSC/JLCPCB parts through the API, never from memory.** Use
+  `https://jlcsearch.tscircuit.com` for search, typed category filters, and symbol/footprint data,
+  then fetch the datasheet from the LCSC product page and confirm the MPN on page one.
+  (`SRC-101..106`, `calculators/lcsc-part-lookup.md`)
+
+```bash
+# search by MPN or LCSC number
+curl 'https://jlcsearch.tscircuit.com/api/search?q=NE555&limit=5'
+curl 'https://jlcsearch.tscircuit.com/api/search?q=C7593'
+
+# parameterised selection: SI numeric values, not "10k" / "100nF"
+curl 'https://jlcsearch.tscircuit.com/resistors/list.json?resistance=10000&package=0402'
+curl 'https://jlcsearch.tscircuit.com/capacitors/list.json?capacitance=100e-9&package=0402'
+curl 'https://jlcsearch.tscircuit.com/microcontrollers/list.json?has_usb=true&flash_size_bytes=262144'
+
+# symbol / footprint data
+curl 'https://jlcsearch.tscircuit.com/api/easyeda_components/C7593'
+curl 'https://jlcsearch.tscircuit.com/api/footprinter_strings/C7593'
+```
+
+Returned fields per part: `lcsc`, `mfr`, `package`, `stock`, `price`, `is_basic`, `is_preferred`,
+`description`, plus category-specific attributes. Prefer `is_basic`, then `is_preferred`, then
+extended. `stock` is a nightly snapshot — revalidate before ordering. There is no `offset`; paginate
+by narrowing the query. The service is unofficial and best-effort, so verify anything critical.
 
 ## Integration with existing skill bases
 
@@ -196,10 +237,11 @@ design defensible; the rules alone are not.
 
 1. `SKILL.md` (this file) — classify the design, then pick the path.
 2. `references/design-classes-and-budgets.md` — confirm the class and its artifact list.
-3. The one or two `references/` files the decision tree names.
-4. The matching `checklists/` file if the task is a review.
-5. `formulas/` + `calculators/` for every number you are about to assert.
-6. `examples/` if you need a worked pattern to imitate — start with
+3. `references/part-selection-and-datasheets.md` — before naming any part in the design.
+4. The one or two `references/` files the decision tree names.
+5. The matching `checklists/` file if the task is a review.
+6. `formulas/` + `calculators/` for every number you are about to assert.
+7. `examples/` if you need a worked pattern to imitate — start with
    `examples/class-c-walkthrough.md` for a full complex-design pass.
 
 ## File map
@@ -213,6 +255,7 @@ references/                       rules, by topic and by block
   power-architecture.md           sequencing, inrush, ORing, supervisors
   thermal-and-reliability.md      Tj, thermal vias, derating, wear-out
   isolation-and-safety.md         barrier, clearance/creepage, hipot
+  part-selection-and-datasheets.md datasheet discipline, LCSC/jlcsearch API
 formulas/                         equations with limits and worked examples
 calculators/                      runnable snippets with sanity ranges
 checklists/                       ordered review passes with blocking criteria
